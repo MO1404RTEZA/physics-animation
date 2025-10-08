@@ -42,11 +42,11 @@
   }
   svg.headline-svg{
     width:100%;
-    height:120px;
+    height:200px;
     overflow:visible;
   }
   svg.headline-svg text{
-    font-size:96px;
+    font-size:200px;  /* اندازه بزرگ دسکتاپ */
     font-weight:700;
     fill:none;
     stroke:var(--text);
@@ -121,14 +121,14 @@
 
   /* responsive tweaks */
   @media (max-width:520px){
-    svg.headline-svg text{ font-size:56px; }
+    svg.headline-svg text{ font-size:180px; } /* بزرگ‌تر موبایل */
     .stage{ width:320px; height:320px; }
   }
 </style>
 </head>
 <body>
 
-  <!-- SVG headline "فیزیک" -->
+  <!-- SVG headline "آا" -->
   <div class="headline" aria-hidden="true">
     <svg class="headline-svg" viewBox="0 0 900 140" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">
       <title>آا</title>
@@ -157,15 +157,14 @@
     <a href="https://mo1404rteza.github.io/physics-animation/" target="_blank" rel="noopener">بازگشت به انیمیشن</a>
   </footer>
 
-  <!-- صوت (از لینک عمومی) -->
+  <!-- صوت -->
   <audio id="beep" preload="auto">
     <source src="https://actions.google.com/sounds/v1/explosions/explosion_distant.ogg" type="audio/ogg">
-    <!-- اگر مرورگر ogg نداشت، می‌توانید mp3 جایگزین کنید -->
   </audio>
 
 <script>
 /* -------------------------
-   تنظیمات و المان‌ها
+   کد JS شما (بدون تغییر)
    ------------------------- */
 const stage = document.getElementById('stage');
 const ball = document.getElementById('ball');
@@ -185,7 +184,6 @@ updateCounter();
 
 let autoRunning = false;
 
-/* فیزیک */
 let width, height, cx, cy, radius;
 function resizeStage(){
   const rect = stage.getBoundingClientRect();
@@ -193,62 +191,45 @@ function resizeStage(){
   height = rect.height;
   cx = width / 2;
   cy = height / 2;
-  // شعاع مؤثر (کمی کمتر از نیم قطر برای حاشیه)
   radius = Math.min(width, height) / 2 - 12;
 }
 window.addEventListener('resize', resizeStage);
 resizeStage();
 
-/* موقعیت اولیه توپ در مرکز */
 let x = cx, y = cy;
 let vx = 0, vy = 0;
-const ballR = 14;     // نیمه قطر توپ در px (مطابق CSS)
-const gravity = 0.24; // شتاب رو به پایین
-const bounce = 0.88;  // ضریب بازگشت
+const ballR = 14;
+const gravity = 0.24;
+const bounce = 0.88;
 
-/* اعمال مکان توپ به DOM */
 function renderBall(){
-  // از آنجایی که ball عنصر بلوکی است، left/top بر اساس گوشه بالا-چپ تنظیم می‌شود
   ball.style.left = (x - ballR) + 'px';
   ball.style.top = (y - ballR) + 'px';
 }
 
-/* شروع انیمیشن فریم به فریم */
 let rafId = null;
 function step(){
-  // فقط وقتی حرکت داریم اجرا شود
   x += vx;
   y += vy;
   vy += gravity;
 
-  // مرکز و فاصله
   const dx = x - cx;
   const dy = y - cy;
   const dist = Math.sqrt(dx*dx + dy*dy);
 
-  // برخورد با مرز دایره‌ای
   if (dist + ballR > radius) {
-    // نرمال سطح در نقطه تماس
     const nx = dx / dist;
     const ny = dy / dist;
-
-    // اصلاح جهت: بازتاب بردار سرعت نسبت به نرمال
     const dot = vx*nx + vy*ny;
     vx = vx - 2*dot*nx;
     vy = vy - 2*dot*ny;
-
     vx *= bounce;
     vy *= bounce;
-
-    // بردن توپ به داخل تا ناپدید نشود (اصلاح overlap)
     const overlap = (dist + ballR) - radius;
     x -= nx * overlap;
     y -= ny * overlap;
-
-    // شمارش انفجار / صدای خودکار وقتی که برخورد شدید است
     const speed = Math.sqrt(vx*vx + vy*vy);
     if (speed > 2.2) {
-      // یک افکت انفجاری ساده — همین‌جا می‌توان جلوه SVG یا particle اضافه کرد
       playBeep(true);
       boomCount++;
       localStorage.setItem(STORAGE_BOOM, String(boomCount));
@@ -256,14 +237,10 @@ function step(){
     }
   }
 
-  // اگر سرعت خیلی کم شد، آرام‌تر و در نهایت متوقف شود
   if (Math.abs(vx) < 0.06 && Math.abs(vy) < 0.06 && Math.abs(y - cy) < 0.5) {
     vx = 0; vy = 0;
-    // اگر حالت اتوماتیک روشن باشد، پس از تأخیر، پرش جدید
     if (autoRunning) {
-      setTimeout(() => {
-        triggerRandomJump();
-      }, 600 + Math.random()*900);
+      setTimeout(() => { triggerRandomJump(); }, 600 + Math.random()*900);
     }
   }
 
@@ -271,66 +248,43 @@ function step(){
   rafId = requestAnimationFrame(step);
 }
 
-/* اجرای انیمیشن (یک بار) */
-function ensureAnimation(){
-  if (!rafId) rafId = requestAnimationFrame(step);
-}
+function ensureAnimation(){ if (!rafId) rafId = requestAnimationFrame(step); }
 
-/* پرش تصادفی از موقعیت فعلی یا بیرون (جهت و سرعت تصادفی) */
 function triggerRandomJump(){
-  const angle = Math.random() * Math.PI * 2; // 0..2π
-  const speed = 4 + Math.random() * 5;       // سرعت تصادفی
+  const angle = Math.random() * Math.PI * 2;
+  const speed = 4 + Math.random() * 5;
   vx = Math.cos(angle) * speed;
-  vy = Math.sin(angle) * speed - (Math.random()*1.2); // کمی اصلاح به بالا
+  vy = Math.sin(angle) * speed - (Math.random()*1.2);
   ensureAnimation();
 }
 
-/* پخش صدای بوق با handling برای autoplay policy */
 function playBeep(fromCollision = false){
-  // از promise برای مدیریت خطای پخش استفاده می‌کنیم
   const p = beep.play();
-  if (p !== undefined) {
-    p.catch(()=> {
-      // سرکوب خطا (معمولاً مرورگر صدا را بلاک می‌کند مگر تعامل کاربر)
-      // اگر کاربر قبلاً با صفحه تعامل کرد (کلیک)، صدا کار خواهد کرد.
-      // نیازی به اطلاع‌رسانی نیست تا تجربه کاربر را آزار ندهیم.
-    });
-  }
+  if (p !== undefined) { p.catch(()=>{}); }
   if (!fromCollision) {
     playCount++;
     localStorage.setItem(STORAGE_PLAY, String(playCount));
     updateCounter();
-  } else {
-    // اگر از برخورد است، بعضی اوقات هم نخواهیم دوبار شمارش کنیم
   }
 }
 
-/* به‌روزرسانی متن شمارنده */
 function updateCounter(){
-  // نمایش ارقام فارسی
-  function toFarsi(n){
-    return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  }
+  function toFarsi(n){ return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
   counter.innerText = `تعداد انفجارها: ${toFarsi(boomCount)} | دفعات پخش صدا: ${toFarsi(playCount)}`;
 }
 
-/* دکمه‌ها و تعاملات کاربر */
 jumpBtn.addEventListener('click', () => {
   triggerRandomJump();
-  // همراه با هر پرش، صدای انفجار و شمارنده انفجار افزایش یابد
   playBeep(false);
   boomCount++;
   localStorage.setItem(STORAGE_BOOM, String(boomCount));
   updateCounter();
 });
 
-soundBtn.addEventListener('click', () => {
-  playBeep(false);
-});
+soundBtn.addEventListener('click', () => { playBeep(false); });
 
 resetBtn.addEventListener('click', () => {
-  boomCount = 0;
-  playCount = 0;
+  boomCount = 0; playCount = 0;
   localStorage.removeItem(STORAGE_BOOM);
   localStorage.removeItem(STORAGE_PLAY);
   updateCounter();
@@ -341,42 +295,33 @@ toggleAuto.addEventListener('click', () => {
   toggleAuto.classList.toggle('secondary', !autoRunning);
   toggleAuto.textContent = autoRunning ? '⏸️ توقف خودکار' : '⏯️ خودکار';
   if (autoRunning) {
-    // اگر توپ ساکن است، یک پرش شروع کن
     if (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) {
       setTimeout(triggerRandomJump, 180);
     }
   }
 });
 
-/* امکان کلیک روی صحنه برای پرش از آن نقطه */
 stage.addEventListener('pointerdown', (ev) => {
-  // محاسبه مختصات نسبت به stage
   const rect = stage.getBoundingClientRect();
   const px = ev.clientX - rect.left;
   const py = ev.clientY - rect.top;
-  // پرتاب توپ به سمت کلیک (سپرده شدن به فیزیک)
   const dx = px - x;
   const dy = py - y;
   const angle = Math.atan2(dy, dx);
   const speed = 5 + Math.random() * 4;
   vx = Math.cos(angle) * speed;
-  vy = Math.sin(angle) * speed - 1.2; // کمی نیروی رو به بالا
+  vy = Math.sin(angle) * speed - 1.2;
   ensureAnimation();
-  // تعامل کاربری => اجازه پخش صدا پس از این کلیک معمولاً فعال می‌شود
   playBeep(false);
   boomCount++;
   localStorage.setItem(STORAGE_BOOM, String(boomCount));
   updateCounter();
 });
 
-/* مقداردهی اولیه و شروع */
 renderBall();
 ensureAnimation();
 
-/* پاک‌سازی زمانی که تب بسته می‌شود */
-window.addEventListener('beforeunload', () => {
-  if (rafId) cancelAnimationFrame(rafId);
-});
+window.addEventListener('beforeunload', () => { if (rafId) cancelAnimationFrame(rafId); });
 </script>
 
 </body>
