@@ -46,8 +46,8 @@
   circle {
     fill: red;
     r: 5;
-    offset-path: path('M50 120 Q150 40 250 120 T400 120');
-    animation: movePen 6s linear forwards;
+    offset-path: path('M0 0 Q150 -80 300 0 T400 0');
+    offset-rotate: 0deg;
   }
 
   @keyframes draw {
@@ -103,7 +103,7 @@
 
   <svg viewBox="0 0 400 150">
     <defs>
-      <path id="penpath" d="M50 120 Q150 40 250 120 T400 120" />
+      <path id="penpath" d="M0 0 Q150 -80 300 0 T400 0" />
     </defs>
 
     <use href="#penpath" fill="none" stroke="none"/>
@@ -138,16 +138,33 @@
 
     let count = parseInt(localStorage.getItem('boomCount')) || 0;
     let playCount = parseInt(localStorage.getItem('playCount')) || 0;
-    let running = true;
+    let running = false;
 
     counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+
+    function startAnimation() {
+      // موقعیت رندوم در محدوده SVG
+      const svg = document.querySelector('svg');
+      const maxX = svg.viewBox.baseVal.width;
+      const maxY = svg.viewBox.baseVal.height;
+      const startX = Math.random() * maxX;
+      const startY = Math.random() * maxY;
+
+      circle.style.offsetPath = `path('M${startX} ${startY} Q${startX+150} ${startY-80} ${startX+300} ${startY} T${startX+400} ${startY}')`;
+
+      // حذف و راه‌اندازی مجدد انیمیشن
+      circle.style.animation = 'none';
+      void circle.offsetWidth; // trigger reflow
+      circle.style.animation = 'movePen 6s linear forwards';
+    }
 
     circle.addEventListener('animationend', () => {
       if (!running) return;
 
       const explosion = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      explosion.setAttribute('cx', '400');
-      explosion.setAttribute('cy', '120');
+      const bbox = circle.getBBox();
+      explosion.setAttribute('cx', bbox.x + bbox.width/2);
+      explosion.setAttribute('cy', bbox.y + bbox.height/2);
       explosion.setAttribute('r', '10');
       explosion.setAttribute('fill', 'orange');
       document.querySelector('svg').appendChild(explosion);
@@ -159,20 +176,13 @@
 
       setTimeout(() => explosion.remove(), 500);
 
-      // تکرار
-      circle.style.animation = 'none';
-      setTimeout(() => {
-        if (running) circle.style.animation = 'movePen 6s linear forwards';
-      }, 800);
+      if (running) startAnimation();
     });
 
     startBtn.addEventListener('click', () => {
       running = !running;
-      if (running) {
-        circle.style.animation = 'movePen 6s linear forwards';
-      } else {
-        circle.style.animation = 'none';
-      }
+      if (running) startAnimation();
+      else circle.style.animation = 'none';
     });
 
     soundBtn.addEventListener('click', () => {
@@ -187,6 +197,7 @@
       playCount = 0;
       localStorage.clear();
       counter.innerText = `تعداد انفجارها: ۰ | دفعات پخش صدا: ۰`;
+      circle.style.animation = 'none';
     });
   </script>
 
