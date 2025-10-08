@@ -1,193 +1,382 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<title>پرش فیزیکی | توپ در سبد</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>فیزیک — توپ در سبد</title>
 <style>
-  :root {
-    --bg: white;
-    --text: black;
-    --accent: #1976d2;
+  :root{
+    --bg:#ffffff;
+    --text:#0b0b0b;
+    --accent:#1976d2;
   }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #121212;
-      --text: #f5f5f5;
-      --accent: #90caf9;
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1720;
+      --text:#e6eef9;
+      --accent:#60a5fa;
     }
   }
-
-  body {
-    background-color: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    font-family: 'Vazir', sans-serif;
-    transition: background-color 0.5s, color 0.5s;
+  html,body{
+    height:100%;
+    margin:0;
+    padding:0;
+  }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family: Vazir, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:14px;
+    padding:26px 12px;
+    box-sizing:border-box;
   }
 
-  #container {
-    position: relative;
-    width: 400px;
-    height: 300px;
-    border: 4px solid var(--accent);
-    border-radius: 20px;
-    overflow: hidden;
-    background: linear-gradient(180deg, #e3f2fd, #bbdefb);
+  /* SVG headline */
+  .headline {
+    width:min(760px,92%);
+    max-width:960px;
+  }
+  svg.headline-svg{
+    width:100%;
+    height:120px;
+    overflow:visible;
+  }
+  svg.headline-svg text{
+    font-size:96px;
+    font-weight:700;
+    fill:none;
+    stroke:var(--text);
+    stroke-width:3;
+    stroke-dasharray:1000;
+    stroke-dashoffset:1000;
+    animation:draw 2.5s ease forwards;
+    paint-order:stroke;
+  }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+
+  /* container (دایره/سبد) */
+  .stage {
+    width:400px;
+    height:400px;
+    max-width:92vw;
+    max-height:92vw;
+    border-radius:50%;
+    border:4px solid var(--accent);
+    background: radial-gradient(circle at 35% 30%, #e3f2fd, #bbdefb 60%);
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
   }
 
-  #ball {
-    position: absolute;
-    width: 25px;
-    height: 25px;
-    background-color: red;
-    border-radius: 50%;
+  /* توپ */
+  .ball {
+    position:absolute;
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:linear-gradient(180deg,#ff5252,#c62828);
+    box-shadow:0 6px 14px rgba(0,0,0,0.25), inset 0 -4px 8px rgba(255,255,255,0.08);
+    touch-action:manipulation;
   }
 
-  .buttons {
-    margin-top: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
+  /* UI */
+  .controls {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
   }
-
   button {
-    padding: 8px 16px;
-    font-size: 16px;
-    border-radius: 10px;
-    background-color: var(--accent);
-    color: white;
-    border: none;
-    cursor: pointer;
-    transition: 0.3s;
+    padding:8px 14px;
+    border-radius:10px;
+    border:0;
+    background:var(--accent);
+    color:white;
+    cursor:pointer;
+    font-size:15px;
+    transition:transform .12s ease, filter .12s;
   }
-
-  button:hover {
-    background-color: #0d47a1;
+  button:active{ transform:translateY(1px) }
+  button.secondary {
+    background:transparent;
+    color:var(--text);
+    border:1px solid rgba(0,0,0,0.06);
   }
-
   #counter {
-    margin-top: 15px;
-    font-size: 18px;
+    margin-top:6px;
+    font-size:16px;
+    text-align:center;
   }
-
-  footer {
-    margin-top: 25px;
-    font-size: 14px;
+  footer{
+    margin-top:6px;
+    font-size:14px;
+    opacity:.95;
   }
+  footer a{ color:var(--accent); text-decoration:none; }
+  footer a:hover{ text-decoration:underline; }
 
-  footer a {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  footer a:hover {
-    text-decoration: underline;
+  /* responsive tweaks */
+  @media (max-width:520px){
+    svg.headline-svg text{ font-size:56px; }
+    .stage{ width:320px; height:320px; }
   }
 </style>
 </head>
 <body>
 
-<h2>🎯 توپ فیزیکی در سبد</h2>
+  <!-- SVG headline "فیزیک" -->
+  <div class="headline" aria-hidden="true">
+    <svg class="headline-svg" viewBox="0 0 900 140" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">
+      <title>فیزیک</title>
+      <text x="50%" y="78" text-anchor="middle" dir="rtl">فیزیک</text>
+    </svg>
+  </div>
 
-<div id="container">
-  <div id="ball"></div>
-</div>
+  <!-- دایره/سبد -->
+  <div class="stage" id="stage" aria-label="سبد دایره‌ای">
+    <div class="ball" id="ball" role="img" aria-label="توپ قرمز"></div>
+  </div>
 
-<div id="counter">تعداد انفجارها: ۰ | دفعات پخش صدا: ۰</div>
+  <!-- شمارنده و دکمه‌ها -->
+  <div id="counter">تعداد انفجارها: ۰ | دفعات پخش صدا: ۰</div>
 
-<div class="buttons">
-  <button id="jumpBtn">🎲 پرش تصادفی</button>
-  <button id="sound">🔊 پخش صدا</button>
-  <button id="reset">🔁 بازنشانی شمارنده</button>
-</div>
+  <div class="controls" role="group" aria-label="کنترل‌ها">
+    <button id="jumpBtn" title="پرش تصادفی">🎲 پرش تصادفی</button>
+    <button id="soundBtn" title="پخش صدا">🔊 پخش صدا</button>
+    <button id="toggleAuto" title="شروع/توقف خودکار" class="secondary">⏯️ خودکار</button>
+    <button id="resetBtn" title="بازنشانی شمارنده">🔁 بازنشانی</button>
+  </div>
 
-<footer>
-  <a href="https://www.phy20.com" target="_blank">🌐 www.phy20.com</a> |
-  <a href="https://mo1404rteza.github.io/physics-animation/" target="_blank">بازگشت به انیمیشن</a>
-</footer>
+  <footer>
+    <a href="https://www.phy20.com" target="_blank" rel="noopener">🌐 www.phy20.com</a>
+    &nbsp;|&nbsp;
+    <a href="https://mo1404rteza.github.io/physics-animation/" target="_blank" rel="noopener">بازگشت به انیمیشن</a>
+  </footer>
 
-<audio id="beep">
-  <source src="https://actions.google.com/sounds/v1/explosions/explosion_distant.ogg" type="audio/ogg">
-</audio>
+  <!-- صوت (از لینک عمومی) -->
+  <audio id="beep" preload="auto">
+    <source src="https://actions.google.com/sounds/v1/explosions/explosion_distant.ogg" type="audio/ogg">
+    <!-- اگر مرورگر ogg نداشت، می‌توانید mp3 جایگزین کنید -->
+  </audio>
 
 <script>
-const container = document.getElementById('container');
+/* -------------------------
+   تنظیمات و المان‌ها
+   ------------------------- */
+const stage = document.getElementById('stage');
 const ball = document.getElementById('ball');
 const jumpBtn = document.getElementById('jumpBtn');
-const soundBtn = document.getElementById('sound');
-const resetBtn = document.getElementById('reset');
+const soundBtn = document.getElementById('soundBtn');
+const resetBtn = document.getElementById('resetBtn');
+const toggleAuto = document.getElementById('toggleAuto');
 const beep = document.getElementById('beep');
 const counter = document.getElementById('counter');
 
-let count = parseInt(localStorage.getItem('boomCount')) || 0;
-let playCount = parseInt(localStorage.getItem('playCount')) || 0;
-counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+const STORAGE_BOOM = 'phy_boomCount_v1';
+const STORAGE_PLAY = 'phy_playCount_v1';
 
-let x = 200, y = 150;   // موقعیت اولیه
-let vx = 2, vy = -2;
-let jumping = false;
-const gravity = 0.25;
-const bounce = 0.8;
+let boomCount = parseInt(localStorage.getItem(STORAGE_BOOM)) || 0;
+let playCount = parseInt(localStorage.getItem(STORAGE_PLAY)) || 0;
+updateCounter();
 
-function randomJump() {
-  const angle = Math.random() * Math.PI * 2;
-  const speed = 5 + Math.random() * 3;
-  vx = Math.cos(angle) * speed;
-  vy = Math.sin(angle) * speed - 2;
-  jumping = true;
+let autoRunning = false;
 
-  // پخش بوق
-  beep.play();
-  count++;
-  localStorage.setItem('boomCount', count);
-  counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+/* فیزیک */
+let width, height, cx, cy, radius;
+function resizeStage(){
+  const rect = stage.getBoundingClientRect();
+  width = rect.width;
+  height = rect.height;
+  cx = width / 2;
+  cy = height / 2;
+  // شعاع مؤثر (کمی کمتر از نیم قطر برای حاشیه)
+  radius = Math.min(width, height) / 2 - 12;
+}
+window.addEventListener('resize', resizeStage);
+resizeStage();
+
+/* موقعیت اولیه توپ در مرکز */
+let x = cx, y = cy;
+let vx = 0, vy = 0;
+const ballR = 14;     // نیمه قطر توپ در px (مطابق CSS)
+const gravity = 0.24; // شتاب رو به پایین
+const bounce = 0.88;  // ضریب بازگشت
+
+/* اعمال مکان توپ به DOM */
+function renderBall(){
+  // از آنجایی که ball عنصر بلوکی است، left/top بر اساس گوشه بالا-چپ تنظیم می‌شود
+  ball.style.left = (x - ballR) + 'px';
+  ball.style.top = (y - ballR) + 'px';
 }
 
-function animate() {
-  if (jumping) {
-    x += vx;
-    y += vy;
-    vy += gravity;
+/* شروع انیمیشن فریم به فریم */
+let rafId = null;
+function step(){
+  // فقط وقتی حرکت داریم اجرا شود
+  x += vx;
+  y += vy;
+  vy += gravity;
 
-    // برخورد با دیواره‌ها
-    if (x <= 0) { x = 0; vx = -vx * bounce; }
-    if (x + 25 >= 400) { x = 375; vx = -vx * bounce; }
-    if (y <= 0) { y = 0; vy = -vy * bounce; }
-    if (y + 25 >= 300) {
-      y = 275;
-      vy = -vy * bounce;
-      if (Math.abs(vy) < 1) jumping = false;
+  // مرکز و فاصله
+  const dx = x - cx;
+  const dy = y - cy;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+
+  // برخورد با مرز دایره‌ای
+  if (dist + ballR > radius) {
+    // نرمال سطح در نقطه تماس
+    const nx = dx / dist;
+    const ny = dy / dist;
+
+    // اصلاح جهت: بازتاب بردار سرعت نسبت به نرمال
+    const dot = vx*nx + vy*ny;
+    vx = vx - 2*dot*nx;
+    vy = vy - 2*dot*ny;
+
+    vx *= bounce;
+    vy *= bounce;
+
+    // بردن توپ به داخل تا ناپدید نشود (اصلاح overlap)
+    const overlap = (dist + ballR) - radius;
+    x -= nx * overlap;
+    y -= ny * overlap;
+
+    // شمارش انفجار / صدای خودکار وقتی که برخورد شدید است
+    const speed = Math.sqrt(vx*vx + vy*vy);
+    if (speed > 2.2) {
+      // یک افکت انفجاری ساده — همین‌جا می‌توان جلوه SVG یا particle اضافه کرد
+      playBeep(true);
+      boomCount++;
+      localStorage.setItem(STORAGE_BOOM, String(boomCount));
+      updateCounter();
     }
-
-    ball.style.left = x + "px";
-    ball.style.top = y + "px";
   }
 
-  requestAnimationFrame(animate);
+  // اگر سرعت خیلی کم شد، آرام‌تر و در نهایت متوقف شود
+  if (Math.abs(vx) < 0.06 && Math.abs(vy) < 0.06 && Math.abs(y - cy) < 0.5) {
+    vx = 0; vy = 0;
+    // اگر حالت اتوماتیک روشن باشد، پس از تأخیر، پرش جدید
+    if (autoRunning) {
+      setTimeout(() => {
+        triggerRandomJump();
+      }, 600 + Math.random()*900);
+    }
+  }
+
+  renderBall();
+  rafId = requestAnimationFrame(step);
 }
 
+/* اجرای انیمیشن (یک بار) */
+function ensureAnimation(){
+  if (!rafId) rafId = requestAnimationFrame(step);
+}
+
+/* پرش تصادفی از موقعیت فعلی یا بیرون (جهت و سرعت تصادفی) */
+function triggerRandomJump(){
+  const angle = Math.random() * Math.PI * 2; // 0..2π
+  const speed = 4 + Math.random() * 5;       // سرعت تصادفی
+  vx = Math.cos(angle) * speed;
+  vy = Math.sin(angle) * speed - (Math.random()*1.2); // کمی اصلاح به بالا
+  ensureAnimation();
+}
+
+/* پخش صدای بوق با handling برای autoplay policy */
+function playBeep(fromCollision = false){
+  // از promise برای مدیریت خطای پخش استفاده می‌کنیم
+  const p = beep.play();
+  if (p !== undefined) {
+    p.catch(()=> {
+      // سرکوب خطا (معمولاً مرورگر صدا را بلاک می‌کند مگر تعامل کاربر)
+      // اگر کاربر قبلاً با صفحه تعامل کرد (کلیک)، صدا کار خواهد کرد.
+      // نیازی به اطلاع‌رسانی نیست تا تجربه کاربر را آزار ندهیم.
+    });
+  }
+  if (!fromCollision) {
+    playCount++;
+    localStorage.setItem(STORAGE_PLAY, String(playCount));
+    updateCounter();
+  } else {
+    // اگر از برخورد است، بعضی اوقات هم نخواهیم دوبار شمارش کنیم
+  }
+}
+
+/* به‌روزرسانی متن شمارنده */
+function updateCounter(){
+  // نمایش ارقام فارسی
+  function toFarsi(n){
+    return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+  counter.innerText = `تعداد انفجارها: ${toFarsi(boomCount)} | دفعات پخش صدا: ${toFarsi(playCount)}`;
+}
+
+/* دکمه‌ها و تعاملات کاربر */
+jumpBtn.addEventListener('click', () => {
+  triggerRandomJump();
+  // همراه با هر پرش، صدای انفجار و شمارنده انفجار افزایش یابد
+  playBeep(false);
+  boomCount++;
+  localStorage.setItem(STORAGE_BOOM, String(boomCount));
+  updateCounter();
+});
+
 soundBtn.addEventListener('click', () => {
-  beep.play();
-  playCount++;
-  localStorage.setItem('playCount', playCount);
-  counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+  playBeep(false);
 });
 
 resetBtn.addEventListener('click', () => {
-  count = 0;
+  boomCount = 0;
   playCount = 0;
-  localStorage.clear();
-  counter.innerText = `تعداد انفجارها: ۰ | دفعات پخش صدا: ۰`;
+  localStorage.removeItem(STORAGE_BOOM);
+  localStorage.removeItem(STORAGE_PLAY);
+  updateCounter();
 });
 
-jumpBtn.addEventListener('click', randomJump);
-animate();
+toggleAuto.addEventListener('click', () => {
+  autoRunning = !autoRunning;
+  toggleAuto.classList.toggle('secondary', !autoRunning);
+  toggleAuto.textContent = autoRunning ? '⏸️ توقف خودکار' : '⏯️ خودکار';
+  if (autoRunning) {
+    // اگر توپ ساکن است، یک پرش شروع کن
+    if (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) {
+      setTimeout(triggerRandomJump, 180);
+    }
+  }
+});
+
+/* امکان کلیک روی صحنه برای پرش از آن نقطه */
+stage.addEventListener('pointerdown', (ev) => {
+  // محاسبه مختصات نسبت به stage
+  const rect = stage.getBoundingClientRect();
+  const px = ev.clientX - rect.left;
+  const py = ev.clientY - rect.top;
+  // پرتاب توپ به سمت کلیک (سپرده شدن به فیزیک)
+  const dx = px - x;
+  const dy = py - y;
+  const angle = Math.atan2(dy, dx);
+  const speed = 5 + Math.random() * 4;
+  vx = Math.cos(angle) * speed;
+  vy = Math.sin(angle) * speed - 1.2; // کمی نیروی رو به بالا
+  ensureAnimation();
+  // تعامل کاربری => اجازه پخش صدا پس از این کلیک معمولاً فعال می‌شود
+  playBeep(false);
+  boomCount++;
+  localStorage.setItem(STORAGE_BOOM, String(boomCount));
+  updateCounter();
+});
+
+/* مقداردهی اولیه و شروع */
+renderBall();
+ensureAnimation();
+
+/* پاک‌سازی زمانی که تب بسته می‌شود */
+window.addEventListener('beforeunload', () => {
+  if (rafId) cancelAnimationFrame(rafId);
+});
 </script>
 
 </body>
