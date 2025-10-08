@@ -115,6 +115,8 @@
     margin-top:6px;
     font-size:14px;
     opacity:.95;
+    line-height:1.6; /* پایین‌تر آوردن لینک‌ها روی دسکتاپ */
+    text-align:center;
   }
   footer a{ color:var(--accent); text-decoration:none; }
   footer a:hover{ text-decoration:underline; }
@@ -146,7 +148,6 @@
 
   <div class="controls" role="group" aria-label="کنترل‌ها">
     <button id="jumpBtn" title="پرش تصادفی">🎲 پرش تصادفی</button>
-    <button id="soundBtn" title="پخش صدا">🔊 پخش صدا</button>
     <button id="toggleAuto" title="شروع/توقف خودکار" class="secondary">⏯️ خودکار</button>
     <button id="resetBtn" title="بازنشانی شمارنده">🔁 بازنشانی</button>
   </div>
@@ -157,22 +158,15 @@
     <a href="https://mo1404rteza.github.io/physics-animation/" target="_blank" rel="noopener">بازگشت به انیمیشن</a>
   </footer>
 
-  <!-- صوت -->
-  <audio id="beep" preload="auto">
-    <source src="https://actions.google.com/sounds/v1/explosions/explosion_distant.ogg" type="audio/ogg">
-  </audio>
-
 <script>
 /* -------------------------
-   JS اصلی بدون تغییر
+   JS اصلی بدون صدا
    ------------------------- */
 const stage = document.getElementById('stage');
 const ball = document.getElementById('ball');
 const jumpBtn = document.getElementById('jumpBtn');
-const soundBtn = document.getElementById('soundBtn');
 const resetBtn = document.getElementById('resetBtn');
 const toggleAuto = document.getElementById('toggleAuto');
-const beep = document.getElementById('beep');
 const counter = document.getElementById('counter');
 
 const STORAGE_BOOM = 'phy_boomCount_v1';
@@ -230,7 +224,7 @@ function step(){
     y -= ny * overlap;
     const speed = Math.sqrt(vx*vx + vy*vy);
     if (speed > 2.2) {
-      playBeep(true);
+      // فقط شمارنده انفجار افزایش می‌یابد، صدا حذف شد
       boomCount++;
       localStorage.setItem(STORAGE_BOOM, String(boomCount));
       updateCounter();
@@ -258,16 +252,6 @@ function triggerRandomJump(){
   ensureAnimation();
 }
 
-function playBeep(fromCollision = false){
-  const p = beep.play();
-  if (p !== undefined) { p.catch(()=>{}); }
-  if (!fromCollision) {
-    playCount++;
-    localStorage.setItem(STORAGE_PLAY, String(playCount));
-    updateCounter();
-  }
-}
-
 function updateCounter(){
   function toFarsi(n){ return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
   counter.innerText = `تعداد انفجارها: ${toFarsi(boomCount)} | دفعات پخش صدا: ${toFarsi(playCount)}`;
@@ -275,13 +259,10 @@ function updateCounter(){
 
 jumpBtn.addEventListener('click', () => {
   triggerRandomJump();
-  playBeep(false);
   boomCount++;
   localStorage.setItem(STORAGE_BOOM, String(boomCount));
   updateCounter();
 });
-
-soundBtn.addEventListener('click', () => { playBeep(false); });
 
 resetBtn.addEventListener('click', () => {
   boomCount = 0; playCount = 0;
@@ -312,7 +293,6 @@ stage.addEventListener('pointerdown', (ev) => {
   vx = Math.cos(angle) * speed;
   vy = Math.sin(angle) * speed - 1.2;
   ensureAnimation();
-  playBeep(false);
   boomCount++;
   localStorage.setItem(STORAGE_BOOM, String(boomCount));
   updateCounter();
