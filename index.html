@@ -46,7 +46,7 @@
     overflow:visible;
   }
   svg.headline-svg text{
-    font-size:200px;  /* اندازه بزرگ دسکتاپ */
+    font-size:200px;  /* دسکتاپ */
     font-weight:700;
     fill:none;
     stroke:var(--text);
@@ -121,7 +121,7 @@
 
   /* responsive tweaks */
   @media (max-width:520px){
-    svg.headline-svg text{ font-size:180px; } /* بزرگ‌تر موبایل */
+    svg.headline-svg text{ font-size:180px; } /* موبایل */
     .stage{ width:320px; height:320px; }
   }
 </style>
@@ -130,9 +130,9 @@
 
   <!-- SVG headline "آا" -->
   <div class="headline" aria-hidden="true">
-    <svg class="headline-svg" viewBox="0 0 900 140" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">
+    <svg class="headline-svg" viewBox="0 0 900 200" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">
       <title>آا</title>
-      <text x="50%" y="78" text-anchor="middle" dir="rtl">آا</text>
+      <text x="50%" y="145" text-anchor="middle" dir="rtl">آا</text>
     </svg>
   </div>
 
@@ -164,7 +164,7 @@
 
 <script>
 /* -------------------------
-   کد JS شما (بدون تغییر)
+   JS اصلی بدون تغییر
    ------------------------- */
 const stage = document.getElementById('stage');
 const ball = document.getElementById('ball');
