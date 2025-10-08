@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>نوشتن فیزیک با قلم</title>
+<style>
+  body {
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Vazir', sans-serif;
+  }
+
+  svg {
+    width: 400px;
+    height: 150px;
+  }
+
+  text {
+    font-size: 80px;
+    fill: none;
+    stroke: black;
+    stroke-width: 3;
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: draw 6s linear forwards;
+  }
+
+  circle {
+    fill: red;
+    r: 5;
+    offset-path: path('M50 120 Q150 40 250 120 T400 120');
+    animation: movePen 6s linear forwards;
+  }
+
+  @keyframes draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes movePen {
+    0% { offset-distance: 0%; }
+    100% { offset-distance: 100%; }
+  }
+
+  #counter {
+    margin-top: 40px;
+    font-size: 20px;
+    color: #333;
+  }
+
+  button {
+    margin-top: 10px;
+    padding: 8px 16px;
+    font-size: 16px;
+    border-radius: 10px;
+    background-color: #1976d2;
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background-color: #0d47a1;
+  }
+</style>
+</head>
+<body>
+
+  <svg viewBox="0 0 400 150">
+    <defs>
+      <path id="penpath" d="M50 120 Q150 40 250 120 T400 120" />
+    </defs>
+
+    <use href="#penpath" fill="none" stroke="none"/>
+    <text x="200" y="100" text-anchor="middle">فیزیک</text>
+    <circle></circle>
+  </svg>
+
+  <div id="counter">تعداد انفجارها: ۰</div>
+  <button id="play">▶ پخش صدا</button>
+
+  <audio id="beep">
+    <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+  </audio>
+
+  <script>
+    const circle = document.querySelector('circle');
+    const counter = document.getElementById('counter');
+    const beep = document.getElementById('beep');
+    const button = document.getElementById('play');
+    let count = 0;
+    let playCount = 0;
+
+    // حرکت توپ و انفجار
+    circle.addEventListener('animationend', () => {
+      const explosion = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      explosion.setAttribute('cx', '400');
+      explosion.setAttribute('cy', '120');
+      explosion.setAttribute('r', '10');
+      explosion.setAttribute('fill', 'orange');
+      document.querySelector('svg').appendChild(explosion);
+
+      beep.play();
+      count++;
+      counter.innerText = `تعداد انفجارها: ${count}`;
+      setTimeout(() => explosion.remove(), 500);
+
+      // تکرار حرکت
+      circle.style.animation = 'none';
+      setTimeout(() => {
+        circle.style.animation = 'movePen 6s linear forwards';
+      }, 800);
+    });
+
+    // دکمه پخش صدا و شمارش دفعات
+    button.addEventListener('click', () => {
+      beep.play();
+      playCount++;
+      counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+    });
+  </script>
+
+</body>
+</html>
