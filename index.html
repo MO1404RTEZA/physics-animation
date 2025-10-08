@@ -4,14 +4,28 @@
 <meta charset="UTF-8">
 <title>نوشتن فیزیک با قلم</title>
 <style>
+  :root {
+    --bg: white;
+    --text: black;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121212;
+      --text: #f5f5f5;
+    }
+  }
+
   body {
-    background-color: white;
+    background-color: var(--bg);
+    color: var(--text);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     height: 100vh;
     font-family: 'Vazir', sans-serif;
+    transition: background-color 0.5s, color 0.5s;
   }
 
   svg {
@@ -22,7 +36,7 @@
   text {
     font-size: 80px;
     fill: none;
-    stroke: black;
+    stroke: var(--text);
     stroke-width: 3;
     stroke-dasharray: 1000;
     stroke-dashoffset: 1000;
@@ -46,13 +60,17 @@
   }
 
   #counter {
-    margin-top: 40px;
-    font-size: 20px;
-    color: #333;
+    margin-top: 20px;
+    font-size: 18px;
+  }
+
+  .buttons {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
   }
 
   button {
-    margin-top: 10px;
     padding: 8px 16px;
     font-size: 16px;
     border-radius: 10px;
@@ -64,6 +82,20 @@
 
   button:hover {
     background-color: #0d47a1;
+  }
+
+  footer {
+    margin-top: 30px;
+    font-size: 14px;
+  }
+
+  footer a {
+    color: #1976d2;
+    text-decoration: none;
+  }
+
+  footer a:hover {
+    text-decoration: underline;
   }
 </style>
 </head>
@@ -79,23 +111,40 @@
     <circle></circle>
   </svg>
 
-  <div id="counter">تعداد انفجارها: ۰</div>
-  <button id="play">▶ پخش صدا</button>
+  <div id="counter">تعداد انفجارها: ۰ | دفعات پخش صدا: ۰</div>
+
+  <div class="buttons">
+    <button id="start">▶ شروع / توقف</button>
+    <button id="sound">🔊 پخش صدا</button>
+    <button id="reset">🔁 بازنشانی شمارنده</button>
+  </div>
+
+  <footer>
+    <a href="https://www.phy20.com" target="_blank">🌐 www.phy20.com</a> |
+    <a href="https://mo1404rteza.github.io/physics-animation/">بازگشت به انیمیشن</a>
+  </footer>
 
   <audio id="beep">
-    <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+    <source src="https://actions.google.com/sounds/v1/explosions/explosion_distant.ogg" type="audio/ogg">
   </audio>
 
   <script>
     const circle = document.querySelector('circle');
     const counter = document.getElementById('counter');
     const beep = document.getElementById('beep');
-    const button = document.getElementById('play');
-    let count = 0;
-    let playCount = 0;
+    const startBtn = document.getElementById('start');
+    const soundBtn = document.getElementById('sound');
+    const resetBtn = document.getElementById('reset');
 
-    // حرکت توپ و انفجار
+    let count = parseInt(localStorage.getItem('boomCount')) || 0;
+    let playCount = parseInt(localStorage.getItem('playCount')) || 0;
+    let running = true;
+
+    counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+
     circle.addEventListener('animationend', () => {
+      if (!running) return;
+
       const explosion = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       explosion.setAttribute('cx', '400');
       explosion.setAttribute('cy', '120');
@@ -105,21 +154,39 @@
 
       beep.play();
       count++;
-      counter.innerText = `تعداد انفجارها: ${count}`;
+      localStorage.setItem('boomCount', count);
+      counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+
       setTimeout(() => explosion.remove(), 500);
 
-      // تکرار حرکت
+      // تکرار
       circle.style.animation = 'none';
       setTimeout(() => {
-        circle.style.animation = 'movePen 6s linear forwards';
+        if (running) circle.style.animation = 'movePen 6s linear forwards';
       }, 800);
     });
 
-    // دکمه پخش صدا و شمارش دفعات
-    button.addEventListener('click', () => {
+    startBtn.addEventListener('click', () => {
+      running = !running;
+      if (running) {
+        circle.style.animation = 'movePen 6s linear forwards';
+      } else {
+        circle.style.animation = 'none';
+      }
+    });
+
+    soundBtn.addEventListener('click', () => {
       beep.play();
       playCount++;
+      localStorage.setItem('playCount', playCount);
       counter.innerText = `تعداد انفجارها: ${count} | دفعات پخش صدا: ${playCount}`;
+    });
+
+    resetBtn.addEventListener('click', () => {
+      count = 0;
+      playCount = 0;
+      localStorage.clear();
+      counter.innerText = `تعداد انفجارها: ۰ | دفعات پخش صدا: ۰`;
     });
   </script>
 
