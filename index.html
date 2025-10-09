@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>فیزیک — توپ در سبد</title>
+<title>نمایش حروف فیزیکی</title>
 <style>
   :root{
     --bg:#ffffff;
@@ -46,19 +46,19 @@
     overflow:visible;
   }
   svg.headline-svg text{
-    font-size:200px;  /* دسکتاپ */
+    font-size:200px;
     font-weight:700;
     fill:none;
     stroke:var(--text);
     stroke-width:3;
     stroke-dasharray:1000;
     stroke-dashoffset:1000;
-    animation:draw 10s ease forwards;
+    animation:draw 3s ease forwards;
     paint-order:stroke;
   }
   @keyframes draw { to { stroke-dashoffset:0; } }
 
-  /* container (دایره/سبد) */
+  /* stage (دایره) */
   .stage {
     width:400px;
     height:400px;
@@ -72,7 +72,6 @@
     box-shadow:0 6px 18px rgba(0,0,0,0.08);
   }
 
-  /* توپ */
   .ball {
     position:absolute;
     width:28px;
@@ -80,10 +79,8 @@
     border-radius:50%;
     background:linear-gradient(180deg,#ff5252,#c62828);
     box-shadow:0 6px 14px rgba(0,0,0,0.25), inset 0 -4px 8px rgba(255,255,255,0.08);
-    touch-action:manipulation;
   }
 
-  /* UI */
   .controls {
     display:flex;
     gap:10px;
@@ -112,71 +109,84 @@
     text-align:center;
   }
   footer{
-    margin-top:6px;
+    margin-top:8px;
     font-size:14px;
     opacity:.95;
-    line-height:1.6; /* پایین‌تر آوردن لینک‌ها روی دسکتاپ */
     text-align:center;
   }
   footer a{ color:var(--accent); text-decoration:none; }
   footer a:hover{ text-decoration:underline; }
 
-  /* responsive tweaks */
   @media (max-width:520px){
-    svg.headline-svg text{ font-size:180px; } /* موبایل */
+    svg.headline-svg text{ font-size:180px; }
     .stage{ width:320px; height:320px; }
   }
 </style>
 </head>
 <body>
 
-  <!-- SVG headline "آا" -->
-  <div class="headline" aria-hidden="true">
-    <svg class="headline-svg" viewBox="0 0 900 200" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">
-      <title>آا</title>
-      <text x="50%" y="145" text-anchor="middle" dir="rtl">آا</text>
-    </svg>
-  </div>
+<div class="headline">
+  <svg class="headline-svg" viewBox="0 0 900 200" xmlns="http://www.w3.org/2000/svg">
+    <text id="letterText" x="50%" y="145" text-anchor="middle" dir="rtl">آا</text>
+  </svg>
+</div>
 
-  <!-- دایره/سبد -->
-  <div class="stage" id="stage" aria-label="سبد دایره‌ای">
-    <div class="ball" id="ball" role="img" aria-label="توپ قرمز"></div>
-  </div>
+<div class="stage" id="stage">
+  <div class="ball" id="ball"></div>
+</div>
 
-  <!-- شمارنده و دکمه‌ها -->
-  <div id="counter">تعداد انفجارها: ۰ | دفعات پخش صدا: ۰</div>
+<div id="counter">تعداد انفجارها: ۰</div>
 
-  <div class="controls" role="group" aria-label="کنترل‌ها">
-    <button id="jumpBtn" title="پرش تصادفی">🎲 پرش تصادفی</button>
-    <button id="toggleAuto" title="شروع/توقف خودکار" class="secondary">⏯️ خودکار</button>
-    <button id="resetBtn" title="بازنشانی شمارنده">🔁 بازنشانی</button>
-  </div>
+<div class="controls">
+  <button id="prevLetter">⬅️ قبلی</button>
+  <button id="nextLetter">➡️ بعدی</button>
+  <button id="jumpBtn">🎲 پرش تصادفی</button>
+  <button id="resetBtn" class="secondary">🔁 بازنشانی</button>
+</div>
 
-  <footer>
-    <a href="https://www.phy20.com" target="_blank" rel="noopener">🌐 www.phy20.com</a>
-    &nbsp;|&nbsp;
-    <a href="https://mo1404rteza.github.io/physics-animation/" target="_blank" rel="noopener">بازگشت به انیمیشن</a>
-  </footer>
+<footer>
+  <a href="https://www.phy20.com" target="_blank">🌐 www.phy20.com</a>
+</footer>
 
 <script>
 /* -------------------------
-   JS اصلی بدون صدا
-   ------------------------- */
+   JS: توپ + تغییر حرف
+------------------------- */
+const letters = ["آا", "ب", "د", "ر", "ن"];
+let currentIndex = 0;
+
+const letterText = document.getElementById("letterText");
+const prevLetter = document.getElementById("prevLetter");
+const nextLetter = document.getElementById("nextLetter");
+
+function updateLetter(){
+  letterText.style.animation = "none";
+  void letterText.offsetWidth; // reset animation
+  letterText.textContent = letters[currentIndex];
+  letterText.style.animation = "draw 3s ease forwards";
+}
+
+prevLetter.onclick = () => {
+  currentIndex = (currentIndex - 1 + letters.length) % letters.length;
+  updateLetter();
+};
+nextLetter.onclick = () => {
+  currentIndex = (currentIndex + 1) % letters.length;
+  updateLetter();
+};
+
+/* توپ */
 const stage = document.getElementById('stage');
 const ball = document.getElementById('ball');
 const jumpBtn = document.getElementById('jumpBtn');
 const resetBtn = document.getElementById('resetBtn');
-const toggleAuto = document.getElementById('toggleAuto');
 const counter = document.getElementById('counter');
 
-const STORAGE_BOOM = 'phy_boomCount_v1';
-const STORAGE_PLAY = 'phy_playCount_v1';
-
-let boomCount = parseInt(localStorage.getItem(STORAGE_BOOM)) || 0;
-let playCount = parseInt(localStorage.getItem(STORAGE_PLAY)) || 0;
-updateCounter();
-
-let autoRunning = false;
+let boomCount = 0;
+function updateCounter(){
+  const toFarsi = n => String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  counter.textContent = `تعداد انفجارها: ${toFarsi(boomCount)}`;
+}
 
 let width, height, cx, cy, radius;
 function resizeStage(){
@@ -190,118 +200,58 @@ function resizeStage(){
 window.addEventListener('resize', resizeStage);
 resizeStage();
 
-let x = cx, y = cy;
-let vx = 0, vy = 0;
-const ballR = 14;
-const gravity = 0.24;
-const bounce = 0.88;
+let x = cx, y = cy, vx = 0, vy = 0;
+const ballR = 14, gravity = 0.24, bounce = 0.88;
 
 function renderBall(){
   ball.style.left = (x - ballR) + 'px';
   ball.style.top = (y - ballR) + 'px';
 }
 
-let rafId = null;
 function step(){
-  x += vx;
-  y += vy;
-  vy += gravity;
-
-  const dx = x - cx;
-  const dy = y - cy;
+  x += vx; y += vy; vy += gravity;
+  const dx = x - cx, dy = y - cy;
   const dist = Math.sqrt(dx*dx + dy*dy);
 
   if (dist + ballR > radius) {
-    const nx = dx / dist;
-    const ny = dy / dist;
+    const nx = dx / dist, ny = dy / dist;
     const dot = vx*nx + vy*ny;
-    vx = vx - 2*dot*nx;
-    vy = vy - 2*dot*ny;
-    vx *= bounce;
-    vy *= bounce;
+    vx -= 2*dot*nx; vy -= 2*dot*ny;
+    vx *= bounce; vy *= bounce;
     const overlap = (dist + ballR) - radius;
-    x -= nx * overlap;
-    y -= ny * overlap;
-    const speed = Math.sqrt(vx*vx + vy*vy);
-    if (speed > 2.2) {
-      // فقط شمارنده انفجار افزایش می‌یابد، صدا حذف شد
-      boomCount++;
-      localStorage.setItem(STORAGE_BOOM, String(boomCount));
-      updateCounter();
-    }
-  }
-
-  if (Math.abs(vx) < 0.06 && Math.abs(vy) < 0.06 && Math.abs(y - cy) < 0.5) {
-    vx = 0; vy = 0;
-    if (autoRunning) {
-      setTimeout(() => { triggerRandomJump(); }, 600 + Math.random()*900);
+    x -= nx * overlap; y -= ny * overlap;
+    if (Math.sqrt(vx*vx + vy*vy) > 2.2) {
+      boomCount++; updateCounter();
     }
   }
 
   renderBall();
-  rafId = requestAnimationFrame(step);
+  requestAnimationFrame(step);
 }
-
-function ensureAnimation(){ if (!rafId) rafId = requestAnimationFrame(step); }
 
 function triggerRandomJump(){
   const angle = Math.random() * Math.PI * 2;
   const speed = 4 + Math.random() * 5;
   vx = Math.cos(angle) * speed;
-  vy = Math.sin(angle) * speed - (Math.random()*1.2);
-  ensureAnimation();
+  vy = Math.sin(angle) * speed - 1;
 }
 
-function updateCounter(){
-  function toFarsi(n){ return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
-  counter.innerText = `تعداد انفجارها: ${toFarsi(boomCount)} | دفعات پخش صدا: ${toFarsi(playCount)}`;
-}
+jumpBtn.onclick = () => { triggerRandomJump(); };
+resetBtn.onclick = () => { boomCount = 0; updateCounter(); };
 
-jumpBtn.addEventListener('click', () => {
-  triggerRandomJump();
-  boomCount++;
-  localStorage.setItem(STORAGE_BOOM, String(boomCount));
-  updateCounter();
-});
-
-resetBtn.addEventListener('click', () => {
-  boomCount = 0; playCount = 0;
-  localStorage.removeItem(STORAGE_BOOM);
-  localStorage.removeItem(STORAGE_PLAY);
-  updateCounter();
-});
-
-toggleAuto.addEventListener('click', () => {
-  autoRunning = !autoRunning;
-  toggleAuto.classList.toggle('secondary', !autoRunning);
-  toggleAuto.textContent = autoRunning ? '⏸️ توقف خودکار' : '⏯️ خودکار';
-  if (autoRunning) {
-    if (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) {
-      setTimeout(triggerRandomJump, 180);
-    }
-  }
-});
-
-stage.addEventListener('pointerdown', (ev) => {
+stage.addEventListener('pointerdown', e=>{
   const rect = stage.getBoundingClientRect();
-  const px = ev.clientX - rect.left;
-  const py = ev.clientY - rect.top;
-  const dx = px - x;
-  const dy = py - y;
+  const px = e.clientX - rect.left, py = e.clientY - rect.top;
+  const dx = px - x, dy = py - y;
   const angle = Math.atan2(dy, dx);
-  const speed = 5 + Math.random() * 4;
-  vx = Math.cos(angle) * speed;
-  vy = Math.sin(angle) * speed - 1.2;
-  ensureAnimation();
-  boomCount++;
-  localStorage.setItem(STORAGE_BOOM, String(boomCount));
-  updateCounter();
+  const speed = 5 + Math.random()*4;
+  vx = Math.cos(angle)*speed; vy = Math.sin(angle)*speed - 1.2;
+  boomCount++; updateCounter();
 });
 
 renderBall();
-ensureAnimation();
-
-window.addEventListener('beforeunload', () => { if (rafId) cancelAnimationFrame(rafId); });
+requestAnimationFrame(step);
+updateCounter();
 </script>
 
 </body>
