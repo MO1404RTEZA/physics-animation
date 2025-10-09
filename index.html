@@ -109,7 +109,7 @@
     text-align:center;
   }
   footer{
-    margin-top:8px;
+    margin-top:10px;
     font-size:14px;
     opacity:.95;
     text-align:center;
@@ -144,6 +144,13 @@
   <button id="resetBtn" class="secondary">🔁 بازنشانی</button>
 </div>
 
+<!-- 🔹 دکمه بازگشت به دیکته -->
+<div class="controls">
+  <button onclick="window.location.href='https://www.phy20.com/%d8%af%db%8c%da%a9%d8%aa%d9%87/'">
+    🔙 بازگشت به دیکته
+  </button>
+</div>
+
 <footer>
   <a href="https://www.phy20.com" target="_blank">🌐 www.phy20.com</a>
 </footer>
@@ -161,7 +168,7 @@ const nextLetter = document.getElementById("nextLetter");
 
 function updateLetter(){
   letterText.style.animation = "none";
-  void letterText.offsetWidth; // reset animation
+  void letterText.offsetWidth;
   letterText.textContent = letters[currentIndex];
   letterText.style.animation = "draw 3s ease forwards";
 }
