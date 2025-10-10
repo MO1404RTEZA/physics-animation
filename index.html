@@ -142,7 +142,6 @@
   <button id="nextLetter">➡️ بعدی</button>
   <button id="jumpBtn">🎲 پرش تصادفی</button>
   <button id="resetBtn" class="secondary">🔁 بازنشانی</button>
-  <button id="toggleModeBtn">🔄 تغییر حالت (حروف / کلمات)</button>
 </div>
 
 <!-- 🔹 دکمه بازگشت به دیکته -->
@@ -159,40 +158,35 @@
 <script>
 /* -------------------------
    JS: توپ + تغییر حرف
+   تغییرات: آرایه‌ها جدا شدند و سپس ترکیب شدند (بدون تعریف تکراری).
 ------------------------- */
-const letterSets = {
-  letters: [ "آ","ا", "ب", "د", "ر", "س" ,"ت","ن"],
-  words: [ "آب" ,"ب","داد", "باد", "داس", "را", "آس" ,"تاس","نان"]
-};
 
-let currentSet = 'letters';
+/* مجموعه‌ها */
+const lettersSingle = [ "آ","ا", "ب", "د", "ر", "س" ,"ت","ن"];
+const words = [ "آب" ,"ب","داد", "باد", "داس", "را", "آس" ,"تاس","نان"];
+
+/* ترکیب تا هر دو مجموعه پشت سر هم نمایش داده شوند */
+const letters = lettersSingle.concat(words);
+
 let currentIndex = 0;
 
 const letterText = document.getElementById("letterText");
 const prevLetter = document.getElementById("prevLetter");
 const nextLetter = document.getElementById("nextLetter");
-const toggleModeBtn = document.getElementById("toggleModeBtn");
 
 function updateLetter(){
   letterText.style.animation = "none";
   void letterText.offsetWidth;
-  letterText.textContent = letterSets[currentSet][currentIndex];
+  letterText.textContent = letters[currentIndex];
   letterText.style.animation = "draw 3s ease forwards";
 }
 
 prevLetter.onclick = () => {
-  const arr = letterSets[currentSet];
-  currentIndex = (currentIndex - 1 + arr.length) % arr.length;
+  currentIndex = (currentIndex - 1 + letters.length) % letters.length;
   updateLetter();
 };
 nextLetter.onclick = () => {
-  const arr = letterSets[currentSet];
-  currentIndex = (currentIndex + 1) % arr.length;
-  updateLetter();
-};
-toggleModeBtn.onclick = () => {
-  currentSet = (currentSet === 'letters') ? 'words' : 'letters';
-  currentIndex = 0;
+  currentIndex = (currentIndex + 1) % letters.length;
   updateLetter();
 };
 
@@ -273,6 +267,8 @@ stage.addEventListener('pointerdown', e=>{
 renderBall();
 requestAnimationFrame(step);
 updateCounter();
+
+/* نمایش مقدار اولیه از آرایه (حالا که آرایه ترکیبی داریم) */
 updateLetter();
 </script>
 
