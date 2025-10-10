@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<title>اسکن حروف و کلمات سفید روی تخته سیاه (۱۰۰ بار)</title>
+<title>اسکن حروف و کلمات سفید روی تخته سیاه</title>
 <style>
   body {
     display: flex;
@@ -12,20 +12,22 @@
     height: 100vh;
     background: #000; /* تخته سیاه */
     font-family: "Tahoma", sans-serif;
-    padding: 20px; /* فاصله از کناره‌ها */
+    padding: 20px;
+  }
+
+  .line {
+    display: flex;
+    flex-wrap: wrap; /* اگر طول صفحه کم باشد به خط بعد برود */
+    gap: 20px; /* فاصله بین حروف و کلمات */
   }
 
   .letter {
     font-size: 3.5cm;
     color: #fff;
     font-weight: bold;
-    line-height: 5cm;
-    text-align: left;
-    position: relative;
-    width: 100%;
-    clip-path: inset(0 0 100% 0);
-    animation: scan 4s linear forwards;
+    text-align: center;
     text-shadow: 0 0 8px rgba(255,255,255,0.5);
+    white-space: nowrap; /* جلوگیری از شکستن حروف داخل یک کلمه */
   }
 
   /* خط زمینه نازک و نقطه‌چین */
@@ -36,49 +38,28 @@
     margin-top: -1.2cm; /* هم‌تراز با حروف */
     opacity: 0.8;
   }
-
-  @keyframes scan {
-    0%   { clip-path: inset(0 0 100% 0); }
-    100% { clip-path: inset(0 0 0 0); }
-  }
 </style>
 </head>
 <body>
 
-<div class="letter" id="letter"></div>
+<div class="line" id="line"></div>
 <div class="baseline"></div>
 
 <script>
 const letters = [
-  "آ","ا","ب","د","ر","س","ت","ن",
-  "آب","ب","داد","باد","داس","را","آس","تاس","نان"
+  "آ","ا","ب","د","ر","س","ن","ت",
+  "آب","با","بابا","باد","داد","داس","تاس","تاب","ساس","نان","آن","دس","دس","بس"
 ];
 
-const letterElement = document.getElementById("letter");
-let currentIndex = 0;
-let repeatCount = 0;
-const totalRepeats = 100;
+const lineElement = document.getElementById("line");
 
-function showNextLetter() {
-  if (repeatCount >= totalRepeats) return;
-
-  // حذف و بازنشانی انیمیشن
-  letterElement.style.animation = "none";
-  void letterElement.offsetWidth;
-  
-  // نمایش حرف یا کلمه بعدی
-  letterElement.textContent = letters[currentIndex];
-  letterElement.style.animation = "scan 4s linear forwards";
-
-  // حرکت به مورد بعدی
-  currentIndex = (currentIndex + 1) % letters.length;
-  repeatCount++;
-
-  // اجرای دوباره پس از پایان انیمیشن
-  setTimeout(showNextLetter, 4000);
-}
-
-window.onload = showNextLetter;
+// ایجاد عناصر برای هر حرف/کلمه
+letters.forEach(letter => {
+  const span = document.createElement("div");
+  span.className = "letter";
+  span.textContent = letter;
+  lineElement.appendChild(span);
+});
 </script>
 
 </body>
