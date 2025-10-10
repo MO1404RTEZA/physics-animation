@@ -16,7 +16,7 @@
 
   .scanner-box {
     position: relative;
-    width: 6.5cm;
+    width: 7cm;
     height: 5cm;
     overflow: hidden;
     border: 3px solid #fff;
@@ -66,29 +66,36 @@
 </div>
 
 <script>
-const letters = [ "آ","ا", "ب", "د", "ر", "س" ,"ت","ن",
-                  "آب" ,"ب","داد", "باد", "داس", "را", "آس" ,"تاس","نان"];
-const letterElement = document.getElementById("letter");
+const letters = [
+  "آ","ا","ب","د","ر","س","ت","ن",
+  "آب","ب","داد","باد","داس","را","آس","تاس","نان"
+];
 
-let current = 0;
+const letterElement = document.getElementById("letter");
+let currentIndex = 0;
 let repeatCount = 0;
 const totalRepeats = 100;
 
 function showNextLetter() {
   if (repeatCount >= totalRepeats) return;
 
+  // حذف و بازنشانی انیمیشن
   letterElement.style.animation = "none";
-  void letterElement.offsetWidth; // reset animation
-  letterElement.textContent = letters[current];
+  void letterElement.offsetWidth;
+  
+  // نمایش حرف یا کلمه بعدی
+  letterElement.textContent = letters[currentIndex];
   letterElement.style.animation = "scan 4s linear forwards";
 
-  current = (current + 1) % letters.length;
+  // حرکت به مورد بعدی
+  currentIndex = (currentIndex + 1) % letters.length;
   repeatCount++;
 
-  setTimeout(showNextLetter, 4000); // after each animation
+  // اجرای دوباره پس از پایان انیمیشن
+  setTimeout(showNextLetter, 4000);
 }
 
-showNextLetter();
+window.onload = showNextLetter;
 </script>
 
 </body>
