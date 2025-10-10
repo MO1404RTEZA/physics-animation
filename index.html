@@ -142,6 +142,7 @@
   <button id="nextLetter">➡️ بعدی</button>
   <button id="jumpBtn">🎲 پرش تصادفی</button>
   <button id="resetBtn" class="secondary">🔁 بازنشانی</button>
+  <button id="toggleModeBtn">🔄 تغییر حالت (حروف / کلمات)</button>
 </div>
 
 <!-- 🔹 دکمه بازگشت به دیکته -->
@@ -159,27 +160,39 @@
 /* -------------------------
    JS: توپ + تغییر حرف
 ------------------------- */
-const letters = [ "آ","ا", "ب", "د", "ر", "س" ,"ت","ن"];
-  const letters = [ "آب" ,"ب","داد", "باد", "داس", "را", "آس" ,"تاس","نان"];
+const letterSets = {
+  letters: [ "آ","ا", "ب", "د", "ر", "س" ,"ت","ن"],
+  words: [ "آب" ,"ب","داد", "باد", "داس", "را", "آس" ,"تاس","نان"]
+};
+
+let currentSet = 'letters';
 let currentIndex = 0;
 
 const letterText = document.getElementById("letterText");
 const prevLetter = document.getElementById("prevLetter");
 const nextLetter = document.getElementById("nextLetter");
+const toggleModeBtn = document.getElementById("toggleModeBtn");
 
 function updateLetter(){
   letterText.style.animation = "none";
   void letterText.offsetWidth;
-  letterText.textContent = letters[currentIndex];
+  letterText.textContent = letterSets[currentSet][currentIndex];
   letterText.style.animation = "draw 3s ease forwards";
 }
 
 prevLetter.onclick = () => {
-  currentIndex = (currentIndex - 1 + letters.length) % letters.length;
+  const arr = letterSets[currentSet];
+  currentIndex = (currentIndex - 1 + arr.length) % arr.length;
   updateLetter();
 };
 nextLetter.onclick = () => {
-  currentIndex = (currentIndex + 1) % letters.length;
+  const arr = letterSets[currentSet];
+  currentIndex = (currentIndex + 1) % arr.length;
+  updateLetter();
+};
+toggleModeBtn.onclick = () => {
+  currentSet = (currentSet === 'letters') ? 'words' : 'letters';
+  currentIndex = 0;
   updateLetter();
 };
 
@@ -260,6 +273,7 @@ stage.addEventListener('pointerdown', e=>{
 renderBall();
 requestAnimationFrame(step);
 updateCounter();
+updateLetter();
 </script>
 
 </body>
