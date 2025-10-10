@@ -11,20 +11,19 @@
     justify-content: center;
     height: 100vh;
     background: #000; /* تخته سیاه */
-    font-family:  "sans-serif",Tahoma,titr;
+    font-family: "Tahoma", sans-serif;
   }
 
   .letter {
-    font-size: 5cm;
+    font-size: 5cm; /* افزایش اندازه فونت برای دیده شدن کامل */
     color: #fff;
     font-weight: bold;
     text-align: center;
-    line-height: 15cm;
+    line-height: 5cm; /* ارتفاع هم‌عرض با فونت */
     position: relative;
     clip-path: inset(0 0 100% 0);
     animation: scan 4s linear forwards;
     text-shadow: 0 0 8px rgba(255,255,255,0.5);
-    margin-bottom: -5.5cm; /* 🔹 این خط اضافه شد تا حروف دقیقاً روی خط بنشینند */
   }
 
   /* خط زمینه نقطه‌چین */
@@ -33,6 +32,7 @@
     height: 0;
     border-bottom: 2px dotted #fff;
     opacity: 0.8;
+    margin-top: -0.5em; /* کمی بالا برای قرار گرفتن حروف روی خط */
   }
 
   @keyframes scan {
@@ -61,9 +61,11 @@ const totalRepeats = 100;
 function showNextLetter() {
   if (repeatCount >= totalRepeats) return;
 
+  // حذف و بازنشانی انیمیشن
   letterElement.style.animation = "none";
   void letterElement.offsetWidth;
-
+  
+  // نمایش حرف یا کلمه بعدی
   letterElement.textContent = letters[currentIndex];
   letterElement.style.animation = "scan 4s linear forwards";
 
