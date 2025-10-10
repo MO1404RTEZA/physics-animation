@@ -7,59 +7,73 @@
   body {
     display: flex;
     flex-direction: column;
-    align-items: flex-start; /* شروع از ابتدای خط */
+    align-items: center;
     justify-content: center;
     height: 100vh;
     background: #000; /* تخته سیاه */
-    font-family: "Tahoma", sans-serif;
-    padding: 20px;
-  }
-
-  .line {
-    display: flex;
-    flex-wrap: wrap; /* اگر طول صفحه کم باشد به خط بعد برود */
-    gap: 20px; /* فاصله بین حروف و کلمات */
+    font-family:  "sans-serif",Tahoma,titr;
   }
 
   .letter {
-    font-size: 3.5cm;
+    font-size: 5cm;
     color: #fff;
     font-weight: bold;
     text-align: center;
+    line-height: 15cm;
+    position: relative;
+    clip-path: inset(0 0 100% 0);
+    animation: scan 4s linear forwards;
     text-shadow: 0 0 8px rgba(255,255,255,0.5);
-    white-space: nowrap; /* جلوگیری از شکستن حروف داخل یک کلمه */
+    margin-bottom: -5.5cm; /* 🔹 این خط اضافه شد تا حروف دقیقاً روی خط بنشینند */
   }
 
-  /* خط زمینه نازک و نقطه‌چین */
+  /* خط زمینه نقطه‌چین */
   .baseline {
     width: 100%;
-    height: 2px;
+    height: 0;
     border-bottom: 2px dotted #fff;
-    margin-top: -1.2cm; /* هم‌تراز با حروف */
     opacity: 0.8;
+  }
+
+  @keyframes scan {
+    0%   { clip-path: inset(0 0 100% 0); opacity: 1; }
+    80%  { opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 0; }
   }
 </style>
 </head>
 <body>
 
-<div class="line" id="line"></div>
+<div class="letter" id="letter"></div>
 <div class="baseline"></div>
 
 <script>
 const letters = [
-  "آ","ا","ب","د","ر","س","ن","ت",
-  "آب","با","بابا","باد","داد","داس","تاس","تاب","ساس","نان","آن","دس","دس","بس"
+  "آ","ا","ب","د","ر","س","ت","ن",
+  "آب","با","بابا","باد","داد","داس","تاس","تاب","ساس","نان"
 ];
 
-const lineElement = document.getElementById("line");
+const letterElement = document.getElementById("letter");
+let currentIndex = 0;
+let repeatCount = 0;
+const totalRepeats = 100;
 
-// ایجاد عناصر برای هر حرف/کلمه
-letters.forEach(letter => {
-  const span = document.createElement("div");
-  span.className = "letter";
-  span.textContent = letter;
-  lineElement.appendChild(span);
-});
+function showNextLetter() {
+  if (repeatCount >= totalRepeats) return;
+
+  letterElement.style.animation = "none";
+  void letterElement.offsetWidth;
+
+  letterElement.textContent = letters[currentIndex];
+  letterElement.style.animation = "scan 4s linear forwards";
+
+  currentIndex = (currentIndex + 1) % letters.length;
+  repeatCount++;
+
+  setTimeout(showNextLetter, 4000);
+}
+
+window.onload = showNextLetter;
 </script>
 
 </body>
